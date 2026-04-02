@@ -1,176 +1,60 @@
 # Evaluation and Reporting
 
-This page is a practical guide for evaluating vision foundation models fairly.
+![Evaluation protocol overview](figures/evaluation_protocol.png)
 
-The goal is not to build a giant leaderboard.  
-The goal is to avoid weak or unfair comparisons.
-
----
-
-## 1. Minimum downstream coverage
-
-A model should not be presented as broadly useful if it is tested on only one narrow setting.
-
-### For single-modality image FMs
-Minimum good practice:
-- at least one **classification / recognition** task
-- at least one **segmentation / dense prediction** task when structural transfer is a claim
-
-### For vision-language FMs
-Minimum good practice:
-- at least one **classification or retrieval** task
-- at least one more interaction-heavy task if broader multimodal usefulness is claimed  
-  (for example: VQA, report generation, reasoning-oriented task)
-
-### For 3D FMs
-Minimum good practice:
-- at least one **predictive** task
-- at least one **structure-heavy** task if volumetric understanding is a claim
+This page is a practical guide for evaluating vision foundation models fairly. The goal is not to build a giant leaderboard. The goal is to avoid weak or unfair comparisons. The figure above summarizes the recommended evaluation protocol: (1) ensure **minimum downstream coverage** appropriate to your model type, (2) use **task-appropriate metrics** for each benchmark family, and (3) follow a compact **reporting checklist** so results are comparable and reproducible.
 
 ---
 
-## 2. Recommended metrics
+## 1. Conditions for valid comparison
 
-Use task-appropriate metrics and state them clearly.
+Comparisons are only technically meaningful when the evaluation protocol is aligned across models.
 
-### Classification / recognition
-Preferred:
-- Accuracy
-- AUC when class imbalance matters
-- F1 when relevant
+### Adaptation setting must match
+Zero-shot, linear probing, parameter-efficient tuning, and full fine-tuning represent different operating regimes. Results from these regimes should not be compared as if they measure the same capability.
 
-### Segmentation / dense prediction
-Preferred:
-- Dice
-- IoU / mIoU
+### Data protocol must match
+Dataset identity, split definition, and any re-splitting procedure must be consistent across compared methods. If evaluation is performed on different cohorts, subsets, or split rules, the comparison should be treated as non-equivalent.
 
-### Retrieval
-Preferred:
-- Recall@K
+### Supervision level must match
+Few-shot, semi-supervised, and fully supervised settings encode different amounts of downstream information. Reported gains are not interpretable unless the supervision budget is comparable.
 
-### Detection
-Preferred:
-- mAP
+### Metric definition must match
+Accuracy, AUROC, AUPRC, Dice, mIoU, Recall@K, and text-generation metrics quantify different failure modes and are not interchangeable. Even within the same metric family, thresholding, averaging strategy, and class-handling choices should be stated explicitly.
 
-### VQA
-Preferred:
-- VQA accuracy
+### Input pipeline must match
+Input resolution, preprocessing, augmentation, and crop policy can materially affect performance. A comparison is weakened if these factors differ and are not disclosed.
 
-### Report generation / long-form generation
-Preferred:
-- generation metric(s)
-- plus task-relevant expert or application-level evaluation when possible
+### Pretraining domain must be discussed
+A domain-specific model may benefit from stronger alignment between pretraining and downstream data. That advantage is scientifically relevant, but it should not be presented as a purely architectural gain without discussing domain match.
 
 ---
 
-## 3. Minimal reporting checklist
+## 2. Interpretation principles
 
-Use this checklist in every experiment section.
+Reported improvements should be interpreted relative to the task family being measured, not as evidence of universal model quality.
 
-### Data and setup
-- [ ] Dataset name is stated clearly
-- [ ] Train / validation / test split is stated clearly
-- [ ] External or extra pretraining data is disclosed
-- [ ] Image resolution / preprocessing is stated
-- [ ] Number of samples or shots is stated when relevant
+### Transfer is task-dependent
+Strong performance on retrieval or recognition does not imply equally strong performance on dense prediction, localization, or structure-sensitive tasks. Different downstream families probe different representational properties.
 
-### Adaptation protocol
-- [ ] Zero-shot / linear probe / finetuning is stated clearly
-- [ ] Frozen vs trainable encoder is stated clearly
-- [ ] Prompting, adapters, LoRA, or instruction tuning is stated if used
-- [ ] Model size or backbone variant is stated
+### Adaptation performance is regime-dependent
+Strong zero-shot behavior does not guarantee strong fine-tuned transfer, and vice versa. These settings reward different combinations of representation quality, alignment, and optimization stability.
 
-### Evaluation
-- [ ] Main metric is stated clearly
-- [ ] Higher-is-better / lower-is-better is unambiguous
-- [ ] Mean, standard deviation, or repeated-run variability is reported when possible
-- [ ] Baselines are evaluated under comparable conditions
+### Generative quality is not sufficient evidence of reliability
+Fluent text generation or high lexical-overlap scores do not establish factual correctness, calibration, or usefulness. Generation results should therefore be interpreted together with domain-relevant reliability checks when possible.
 
-### Practical transparency
-- [ ] Code or implementation source is stated
-- [ ] Open weights availability is stated
-- [ ] Compute setting is stated when relevant
-- [ ] Main limitations are acknowledged
+### Domain alignment can be as important as scale
+In fields such as medicine and remote sensing, pretraining data composition often influences downstream performance as strongly as parameter count or backbone size. Interpretation should therefore separate the effect of scale from the effect of domain match.
 
 ---
 
-## 4. Common unfair comparisons
+## 3. Minimal standard for claims
 
-Avoid these.
+A result supports a scientific claim only if four conditions are satisfied:
 
-### Zero-shot vs finetuned
-Do not compare a zero-shot result against a fully finetuned result as if they were the same evaluation setting.
+- the compared systems were evaluated under genuinely comparable protocols
+- the selected metric is appropriate for the target task
+- the adaptation setting and reporting details are stated unambiguously
+- the empirical result matches the scope of the claim being made
 
-### Different datasets or split definitions
-Do not compare results from different split protocols without stating it explicitly.
-
-### Different metrics
-Accuracy, AUC, Dice, mIoU, Recall@K, and generation metrics are not interchangeable.
-
-### Different supervision levels
-A few-shot setup is not directly comparable to a full-supervision setup.
-
-### Different input resolutions or preprocessing
-Resolution changes can strongly affect performance.
-
-### Generic vs domain-specific pretraining
-A domain-specific model may outperform a general model simply because the pretraining domain is much closer to the downstream task. That is not a trivial comparison and should be discussed explicitly.
-
----
-
-## 5. Practical interpretation rules
-
-### Rule 1
-Strong retrieval does not automatically mean strong dense prediction.
-
-### Rule 2
-Strong zero-shot performance does not automatically mean strong finetuned transfer.
-
-### Rule 3
-Generated text quality does not automatically mean factual reliability.
-
-### Rule 4
-In medicine and remote sensing, domain match often matters as much as raw model scale.
-
----
-
-## 6. Minimal evaluation template
-
-You can reuse this structure in papers or repositories.
-
-### Task
-State:
-- task family
-- dataset
-- supervision level
-
-### Model setup
-State:
-- model name
-- backbone / variant
-- pretraining family
-- adaptation strategy
-
-### Evaluation
-State:
-- metric
-- split
-- number of runs if applicable
-
-### Interpretation
-State:
-- what the result supports
-- what it does **not** support
-
----
-
-## 7. Bottom line
-
-A useful comparison should answer:
-
-- Was the setup comparable?
-- Was the metric appropriate?
-- Was the adaptation protocol stated clearly?
-- Does the result really support the claim being made?
-
-If not, the comparison is weak, even if the number looks good.
+If any of these conditions is not met, the comparison may still be descriptive, but it should not be treated as strong evidence.
