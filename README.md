@@ -33,12 +33,12 @@ Foundation Models in Computer Vision: A Survey and Design Guidelines
 
 ```bibtex
 @article{yourkey_here,
-  title   = {Insert full paper title here},
-  author  = {Insert authors here},
-  journal = {Insert journal here},
-  year    = {Insert year here},
-  volume  = {Insert volume if applicable},
-  number  = {Insert number if applicable},
-  pages   = {Insert pages if applicable},
-  doi     = {Insert DOI if applicable}
+  title   = {Foundation Models in Computer Vision: A Survey and Design Guidelines},
+  author  = {tba},
+  journal = {tba},
+  year    = {2026},
+  volume  = {tba},
+  number  = {tba},
+  pages   = {tba},
+  doi     = {tba}
 }
