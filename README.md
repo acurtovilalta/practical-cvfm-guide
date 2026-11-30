@@ -32,13 +32,9 @@ Foundation Models in Computer Vision: A Survey and Design Guidelines
 [Insert venue / year here]
 
 ```bibtex
-@article{yourkey_here,
-  title   = {Foundation Models in Computer Vision: A Survey and Design Guidelines},
-  author  = {tba},
-  journal = {tba},
-  year    = {2026},
-  volume  = {tba},
-  number  = {tba},
-  pages   = {tba},
-  doi     = {tba}
-}
+@article{curtovilalta2026,
+  author={Curto-Vilalta, Anna and von Eisenhart-Rothe, Rüdiger and Rueckert, Daniel and Hinterwimmer, Florian},
+  journal={IEEE Transactions on Emerging Topics in Computational Intelligence}, 
+  title={Foundation Models in Computer Vision: A Survey and Design Guidelines}, 
+  year={2026},
+  doi={10.1109/TETCI.2026.3748367}}
